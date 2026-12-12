@@ -56,7 +56,7 @@ See the [User's Guide](Users%20Guide.md) for downloads, runtimes, installation a
 
 ## 🗺️ Roadmap
 
-* 2026-12-13: Add: ![Connection](https://www.flaticon.com/free-icon/connection_498896) icon by ![Magnific](https://www.flaticon.com/authors/magnific)
+* 2026-12-13: Add: [Connection](https://www.flaticon.com/free-icon/connection_498896) icon by [Magnific](https://www.flaticon.com/authors/magnific)
 * 2026-12-13: Add: preset name (without extension) in the main window and Devices window titles
 * 2026-12-12: Add: save prompt for unsaved changes in the Devices window
 * 2026-12-12: Add: Edit button in the Devices window
