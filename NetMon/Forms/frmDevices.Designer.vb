@@ -1,0 +1,202 @@
+<Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()> _
+Partial Class frmDevices
+   Inherits System.Windows.Forms.Form
+
+   'Form overrides dispose to clean up the component list.
+   <System.Diagnostics.DebuggerNonUserCode()> _
+   Protected Overrides Sub Dispose(ByVal disposing As Boolean)
+      Try
+         If disposing AndAlso components IsNot Nothing Then
+            components.Dispose()
+         End If
+      Finally
+         MyBase.Dispose(disposing)
+      End Try
+   End Sub
+
+   'Required by the Windows Form Designer
+   Private components As System.ComponentModel.IContainer
+
+   'NOTE: The following procedure is required by the Windows Form Designer
+   'It can be modified using the Windows Form Designer.  
+   'Do not modify it using the code editor.
+   <System.Diagnostics.DebuggerStepThrough()> _
+   Private Sub InitializeComponent()
+      pnlAddDevice = New Panel()
+      btnEdit = New RoundButton()
+      btnDelete = New RoundButton()
+      btnAdd = New RoundButton()
+      txtBoxIPAddress = New CueTextBox()
+      txtBoxHostname = New CueTextBox()
+      pnlInfo = New Panel()
+      btnClose = New RoundButton()
+      btnSave = New RoundButton()
+      btnNew = New RoundButton()
+      btnLoad = New RoundButton()
+      btnOk = New RoundButton()
+      lvDevices = New ListView()
+      pnlAddDevice.SuspendLayout()
+      pnlInfo.SuspendLayout()
+      SuspendLayout()
+      ' 
+      ' pnlAddDevice
+      ' 
+      pnlAddDevice.Controls.Add(btnEdit)
+      pnlAddDevice.Controls.Add(btnDelete)
+      pnlAddDevice.Controls.Add(btnAdd)
+      pnlAddDevice.Controls.Add(txtBoxIPAddress)
+      pnlAddDevice.Controls.Add(txtBoxHostname)
+      pnlAddDevice.Dock = DockStyle.Top
+      pnlAddDevice.Location = New Point(0, 0)
+      pnlAddDevice.Name = "pnlAddDevice"
+      pnlAddDevice.Size = New Size(800, 47)
+      pnlAddDevice.TabIndex = 0
+      ' 
+      ' btnEdit
+      ' 
+      btnEdit.FlatStyle = FlatStyle.Flat
+      btnEdit.Location = New Point(500, 10)
+      btnEdit.Name = "btnEdit"
+      btnEdit.Size = New Size(90, 28)
+      btnEdit.TabIndex = 6
+      btnEdit.Text = "&Edit"
+      btnEdit.UseVisualStyleBackColor = True
+      ' 
+      ' btnDelete
+      ' 
+      btnDelete.FlatStyle = FlatStyle.Flat
+      btnDelete.Location = New Point(596, 10)
+      btnDelete.Name = "btnDelete"
+      btnDelete.Size = New Size(90, 28)
+      btnDelete.TabIndex = 7
+      btnDelete.Text = "&Delete"
+      btnDelete.UseVisualStyleBackColor = True
+      ' 
+      ' btnAdd
+      ' 
+      btnAdd.FlatStyle = FlatStyle.Flat
+      btnAdd.Location = New Point(404, 10)
+      btnAdd.Name = "btnAdd"
+      btnAdd.Size = New Size(90, 28)
+      btnAdd.TabIndex = 5
+      btnAdd.Text = "&Add"
+      btnAdd.UseVisualStyleBackColor = True
+      ' 
+      ' txtBoxIPAddress
+      ' 
+      txtBoxIPAddress.Location = New Point(205, 12)
+      txtBoxIPAddress.Name = "txtBoxIPAddress"
+      txtBoxIPAddress.Size = New Size(187, 23)
+      txtBoxIPAddress.TabIndex = 4
+      ' 
+      ' txtBoxHostname
+      ' 
+      txtBoxHostname.Location = New Point(12, 12)
+      txtBoxHostname.Name = "txtBoxHostname"
+      txtBoxHostname.Size = New Size(187, 23)
+      txtBoxHostname.TabIndex = 3
+      ' 
+      ' pnlInfo
+      ' 
+      pnlInfo.Controls.Add(btnClose)
+      pnlInfo.Controls.Add(btnSave)
+      pnlInfo.Controls.Add(btnNew)
+      pnlInfo.Controls.Add(btnLoad)
+      pnlInfo.Controls.Add(btnOk)
+      pnlInfo.Dock = DockStyle.Bottom
+      pnlInfo.Location = New Point(0, 407)
+      pnlInfo.Name = "pnlInfo"
+      pnlInfo.Size = New Size(800, 43)
+      pnlInfo.TabIndex = 2
+      ' 
+      ' btnClose
+      ' 
+      btnClose.FlatStyle = FlatStyle.Flat
+      btnClose.Location = New Point(206, 8)
+      btnClose.Name = "btnClose"
+      btnClose.Size = New Size(90, 28)
+      btnClose.TabIndex = 2
+      btnClose.Text = "&Close"
+      btnClose.UseVisualStyleBackColor = True
+      ' 
+      ' btnSave
+      ' 
+      btnSave.FlatStyle = FlatStyle.Flat
+      btnSave.Location = New Point(109, 8)
+      btnSave.Name = "btnSave"
+      btnSave.Size = New Size(90, 28)
+      btnSave.TabIndex = 1
+      btnSave.Text = "&Save"
+      btnSave.UseVisualStyleBackColor = True
+      ' 
+      ' btnNew
+      ' 
+      btnNew.FlatStyle = FlatStyle.Flat
+      btnNew.Location = New Point(12, 8)
+      btnNew.Name = "btnNew"
+      btnNew.Size = New Size(90, 28)
+      btnNew.TabIndex = 0
+      btnNew.Text = "&New"
+      btnNew.UseVisualStyleBackColor = True
+      ' 
+      ' btnLoad
+      ' 
+      btnLoad.FlatStyle = FlatStyle.Flat
+      btnLoad.Location = New Point(302, 8)
+      btnLoad.Name = "btnLoad"
+      btnLoad.Size = New Size(90, 28)
+      btnLoad.TabIndex = 3
+      btnLoad.Text = "&Load"
+      btnLoad.UseVisualStyleBackColor = True
+      ' 
+      ' btnOk
+      ' 
+      btnOk.Anchor = AnchorStyles.Bottom Or AnchorStyles.Right
+      btnOk.FlatStyle = FlatStyle.Flat
+      btnOk.Location = New Point(698, 8)
+      btnOk.Name = "btnOk"
+      btnOk.Size = New Size(90, 28)
+      btnOk.TabIndex = 4
+      btnOk.Text = "Ok"
+      btnOk.UseVisualStyleBackColor = True
+      ' 
+      ' lvDevices
+      ' 
+      lvDevices.Anchor = AnchorStyles.Top Or AnchorStyles.Bottom Or AnchorStyles.Left Or AnchorStyles.Right
+      lvDevices.FullRowSelect = True
+      lvDevices.Location = New Point(0, 53)
+      lvDevices.Name = "lvDevices"
+      lvDevices.Size = New Size(800, 348)
+      lvDevices.TabIndex = 1
+      lvDevices.UseCompatibleStateImageBehavior = False
+      ' 
+      ' frmDevices
+      ' 
+      AutoScaleDimensions = New SizeF(7F, 15F)
+      AutoScaleMode = AutoScaleMode.Font
+      ClientSize = New Size(800, 450)
+      Controls.Add(lvDevices)
+      Controls.Add(pnlInfo)
+      Controls.Add(pnlAddDevice)
+      Name = "frmDevices"
+      StartPosition = FormStartPosition.CenterParent
+      Text = "Devices"
+      pnlAddDevice.ResumeLayout(False)
+      pnlAddDevice.PerformLayout()
+      pnlInfo.ResumeLayout(False)
+      ResumeLayout(False)
+   End Sub
+   Friend WithEvents pnlAddDevice As Panel
+   Friend WithEvents txtBoxIPAddress As CueTextBox
+   Friend WithEvents txtBoxHostname As CueTextBox
+   Friend WithEvents pnlInfo As Panel
+   Friend WithEvents btnOk As RoundButton
+   Friend WithEvents btnAdd As RoundButton
+   Friend WithEvents btnDelete As RoundButton
+   Friend WithEvents lvDevices As ListView
+   Friend WithEvents btnLoad As RoundButton
+   Friend WithEvents btnNew As RoundButton
+   Friend WithEvents btnSave As RoundButton
+   Friend WithEvents btnClose As RoundButton
+   Friend WithEvents btnEdit As RoundButton
+End Class

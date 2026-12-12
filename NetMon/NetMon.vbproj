@@ -1,0 +1,56 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+   <PropertyGroup>
+      <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+      <MyType>WindowsForms</MyType>
+      <OutputType>WinExe</OutputType>
+      <Platforms>x86;x64</Platforms>
+      <StartupObject>Sub Main</StartupObject>
+      <TargetFrameworks>net48;net8.0-windows;net10.0-windows</TargetFrameworks>
+      <TargetFrameworks Condition="'$(BuildingInsideVisualStudio)' == 'true'">net10.0-windows</TargetFrameworks>
+      <UseWindowsForms>true</UseWindowsForms>
+      <ApplicationIcon>Res\NetMon.ico</ApplicationIcon>
+   </PropertyGroup>
+
+   <PropertyGroup Condition="'$(TargetFramework)' != ''">
+      <TfmName>$(TargetFramework.Replace('-windows', ''))</TfmName>
+      <TfmName Condition="'$(TargetFramework)' == 'net48'">net4.8</TfmName>
+      <OutputPath>..\bin\$(Configuration)\$(TfmName) $(Platform)\</OutputPath>
+      <IntermediateOutputPath>obj\$(Configuration)\$(TfmName) $(Platform)\</IntermediateOutputPath>
+   </PropertyGroup>
+
+   <PropertyGroup Condition="'$(Platform)' == 'x86' Or '$(Platform)' == 'x64'">
+      <PlatformTarget>$(Platform)</PlatformTarget>
+   </PropertyGroup>
+
+   <ItemGroup>
+     <!-- the same icon, embedded for the forms (AppData.AppIcon) -->
+     <EmbeddedResource Include="$(ApplicationIcon)" LogicalName="AppIcon.ico" />
+   </ItemGroup>
+
+  <ItemGroup>
+    <Import Include="System.Data" />
+    <Import Include="System.Drawing" />
+    <Import Include="System.Windows.Forms" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Update="My Project\Application.Designer.vb">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Application.myapp</DependentUpon>
+    </Compile>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="My Project\Application.myapp">
+      <Generator>MyApplicationCodeGenerator</Generator>
+      <LastGenOutput>Application.Designer.vb</LastGenOutput>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+    <PackageReference Include="System.Text.Json" Version="10.0.16" />
+  </ItemGroup>
+
+</Project>
