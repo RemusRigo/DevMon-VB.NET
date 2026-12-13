@@ -41,10 +41,11 @@ Partial Class frmMonitor
       ' 
       pnlDisplay.Anchor = AnchorStyles.Top Or AnchorStyles.Bottom Or AnchorStyles.Left Or AnchorStyles.Right
       pnlDisplay.AutoScroll = True
-      pnlDisplay.Location = New Point(0, 41)
+      pnlDisplay.BorderStyle = BorderStyle.FixedSingle
+      pnlDisplay.Location = New Point(3, 41)
       pnlDisplay.Name = "pnlDisplay"
       pnlDisplay.Padding = New Padding(6)
-      pnlDisplay.Size = New Size(800, 366)
+      pnlDisplay.Size = New Size(790, 366)
       pnlDisplay.TabIndex = 1
       ' 
       ' pnlOptions
@@ -137,7 +138,7 @@ Partial Class frmMonitor
       Controls.Add(pnlDisplay)
       Name = "frmMonitor"
       StartPosition = FormStartPosition.CenterScreen
-      Text = "NetMon"
+      Text = "DevMon"
       WindowState = FormWindowState.Maximized
       pnlOptions.ResumeLayout(False)
       pnlInfo.ResumeLayout(False)

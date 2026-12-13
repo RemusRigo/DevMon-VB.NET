@@ -10,6 +10,7 @@ Imports Microsoft.Win32
 Public Class Palette
    Public Property Back As Color
    Public Property Surface As Color
+   Public Property Bar As Color          ' toolbar / status bar panels, a little brighter than Back
    Public Property Border As Color
    Public Property Fore As Color
    Public Property ForeDim As Color
@@ -31,6 +32,7 @@ Public NotInheritable Class Theme
    Public Shared ReadOnly Dark As New Palette With {
       .Back = Color.FromArgb(32, 32, 32),
       .Surface = Color.FromArgb(45, 45, 45),
+      .Bar = Color.FromArgb(40, 40, 40),
       .Border = Color.FromArgb(64, 64, 64),
       .Fore = Color.FromArgb(240, 240, 240),
       .ForeDim = Color.FromArgb(140, 140, 140),
@@ -47,6 +49,7 @@ Public NotInheritable Class Theme
    Public Shared ReadOnly Light As New Palette With {
       .Back = Color.FromArgb(243, 243, 243),
       .Surface = Color.White,
+      .Bar = Color.FromArgb(250, 250, 250),
       .Border = Color.FromArgb(210, 210, 210),
       .Fore = Color.FromArgb(28, 28, 28),
       .ForeDim = Color.FromArgb(150, 150, 150),

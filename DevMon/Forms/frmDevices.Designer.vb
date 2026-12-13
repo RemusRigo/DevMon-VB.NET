@@ -23,6 +23,7 @@ Partial Class frmDevices
    <System.Diagnostics.DebuggerStepThrough()> _
    Private Sub InitializeComponent()
       pnlAddDevice = New Panel()
+      btnUp = New RoundButton()
       btnEdit = New RoundButton()
       btnDelete = New RoundButton()
       btnAdd = New RoundButton()
@@ -35,12 +36,15 @@ Partial Class frmDevices
       btnLoad = New RoundButton()
       btnOk = New RoundButton()
       lvDevices = New ListView()
+      btnDown = New RoundButton()
       pnlAddDevice.SuspendLayout()
       pnlInfo.SuspendLayout()
       SuspendLayout()
       ' 
       ' pnlAddDevice
       ' 
+      pnlAddDevice.Controls.Add(btnDown)
+      pnlAddDevice.Controls.Add(btnUp)
       pnlAddDevice.Controls.Add(btnEdit)
       pnlAddDevice.Controls.Add(btnDelete)
       pnlAddDevice.Controls.Add(btnAdd)
@@ -51,6 +55,15 @@ Partial Class frmDevices
       pnlAddDevice.Name = "pnlAddDevice"
       pnlAddDevice.Size = New Size(800, 47)
       pnlAddDevice.TabIndex = 0
+      ' 
+      ' btnUp
+      ' 
+      btnUp.FlatStyle = FlatStyle.Flat
+      btnUp.Location = New Point(692, 10)
+      btnUp.Name = "btnUp"
+      btnUp.Size = New Size(34, 28)
+      btnUp.TabIndex = 8
+      btnUp.UseVisualStyleBackColor = True
       ' 
       ' btnEdit
       ' 
@@ -170,6 +183,15 @@ Partial Class frmDevices
       lvDevices.TabIndex = 1
       lvDevices.UseCompatibleStateImageBehavior = False
       ' 
+      ' btnDown
+      ' 
+      btnDown.FlatStyle = FlatStyle.Flat
+      btnDown.Location = New Point(732, 10)
+      btnDown.Name = "btnDown"
+      btnDown.Size = New Size(34, 28)
+      btnDown.TabIndex = 9
+      btnDown.UseVisualStyleBackColor = True
+      ' 
       ' frmDevices
       ' 
       AutoScaleDimensions = New SizeF(7F, 15F)
@@ -199,4 +221,6 @@ Partial Class frmDevices
    Friend WithEvents btnSave As RoundButton
    Friend WithEvents btnClose As RoundButton
    Friend WithEvents btnEdit As RoundButton
+   Friend WithEvents btnUp As RoundButton
+   Friend WithEvents btnDown As RoundButton
 End Class

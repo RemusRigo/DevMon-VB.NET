@@ -46,7 +46,7 @@ Public Class frmDevices
       Icon = AppIcon
       lvDevices.Items.Clear()
       lvDevices.View = View.Details
-      lvDevices.Columns.Add("HostName", 150, HorizontalAlignment.Left)
+      lvDevices.Columns.Add("HostName", 250, HorizontalAlignment.Left)
       lvDevices.Columns.Add("IP Address", 150, HorizontalAlignment.Left)
 
       btnAdd.Glyph = Glyphs.Add
@@ -57,6 +57,8 @@ Public Class frmDevices
       btnClose.Glyph = Glyphs.CloseFile
       btnLoad.Glyph = Glyphs.Load
       btnOk.Glyph = Glyphs.Ok
+      btnUp.Glyph = Glyphs.Up
+      btnDown.Glyph = Glyphs.Down
 
       txtBoxHostname.Cue = Glyphs.House & " HostName"
       txtBoxIPAddress.Cue = Glyphs.Globe & " IP Address"
@@ -226,6 +228,44 @@ Public Class frmDevices
       Next
       MarkDirty()
       RefreshList()
+   End Sub
+
+   Private Sub btnUp_Click(sender As Object, e As EventArgs) Handles btnUp.Click
+      MoveSelected(-1)
+   End Sub
+
+   Private Sub btnDown_Click(sender As Object, e As EventArgs) Handles btnDown.Click
+      MoveSelected(1)
+   End Sub
+
+   ''' <summary>Moves the selected device(s) one place up (-1) or down (+1), keeping them selected.</summary>
+   Private Sub MoveSelected(direction As Integer)
+      If lvDevices.SelectedItems.Count = 0 Then Return
+      Dim selected = lvDevices.SelectedItems.Cast(Of ListViewItem)().Select(Function(i) DirectCast(i.Tag, Device)).ToList()
+      Dim moved = False
+      ' walk from the side we move towards, so a block of selected items moves together
+      ' and an item stops when the one ahead of it is selected and could not move
+      Dim first = If(direction < 0, 0, _devices.Count - 1)
+      Dim last = If(direction < 0, _devices.Count - 1, 0)
+      For i = first To last Step -direction
+         Dim target = i + direction
+         If target < 0 OrElse target >= _devices.Count Then Continue For
+         If Not selected.Contains(_devices(i)) OrElse selected.Contains(_devices(target)) Then Continue For
+         Dim d = _devices(i)
+         _devices(i) = _devices(target)
+         _devices(target) = d
+         moved = True
+      Next
+      If Not moved Then Return
+      MarkDirty()
+      RefreshList()
+      For Each item As ListViewItem In lvDevices.Items
+         item.Selected = selected.Contains(DirectCast(item.Tag, Device))
+      Next
+      Dim lead = lvDevices.SelectedItems(If(direction < 0, 0, lvDevices.SelectedItems.Count - 1))
+      lead.Focused = True
+      lead.EnsureVisible()
+      lvDevices.Focus()
    End Sub
 
    Private Sub btnNew_Click(sender As Object, e As EventArgs) Handles btnNew.Click

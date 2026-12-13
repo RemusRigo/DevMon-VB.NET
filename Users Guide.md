@@ -1,12 +1,12 @@
-# NetMon: User's Guide
+# DevMon: User's Guide
 
-> NetMon is **in progress**: monitoring works, more features are planned.
+> DevMon is **in progress**: monitoring works, more features are planned.
 
 
 
 ## Downloads & Runtimes
 
-Download the latest release from the [Releases page](https://github.com/RemusRigo/NetMon-VB.NET/releases).
+Download the latest release from the [Releases page](https://github.com/RemusRigo/DevMon-VB.NET/releases).
 
 Each release contains one folder per framework and architecture:
 
@@ -30,14 +30,14 @@ To check which runtimes are installed, run `dotnet --list-runtimes` and look for
 
 ## Install
 
-NetMon is portable: there is no installer, and it does not need administrator rights.
+DevMon is portable: there is no installer, and it does not need administrator rights.
 
 1. Download and extract the folder that matches your system, e.g. `net4.8 x64`.
-2. Copy the **whole folder** to a location where you have write access, for example `D:\My Apps\NetMon\`.
-   NetMon saves its device lists in a `Presets` folder next to `NetMon.exe`.
-3. Double-click `NetMon.exe`.
+2. Copy the **whole folder** to a location where you have write access, for example `D:\My Apps\DevMon\`.
+   DevMon saves its device lists in a `Presets` folder next to `DevMon.exe`.
+3. Double-click `DevMon.exe`.
 
-> If Windows blocks the file ("Windows protected your PC"), right-click `NetMon.exe` →
+> If Windows blocks the file ("Windows protected your PC"), right-click `DevMon.exe` →
 > **Properties** → check **Unblock** → **OK**, then try again.
 
 
@@ -63,8 +63,8 @@ Each device is shown as a card:
 
 Under the name, the card shows the IP address and the response time (e.g. `192.168.1.1 · 3 ms`).
 The bottom bar shows how many devices are **Online** and **Offline**.
-The title shows the name of the preset being monitored, without `.json`, e.g. `NetMon - office` for `Presets\office.json`.
-With no preset loaded, the title is just `NetMon`.
+The title shows the name of the preset being monitored, without `.json`, e.g. `DevMon - office` for `Presets\office.json`.
+With no preset loaded, the title is just `DevMon`.
 
 ### Devices window
 
@@ -81,7 +81,7 @@ A `*` after it (`Devices - office *`) means the list has changes that are not sa
 |**Update**|Saves the changes to the device being edited (or press Enter); press **Esc** to cancel|
 |**Delete**|Removes the selected devices (or press the Delete key)|
 
-* Type a hostname, an IP address, or both. If an IP address is given, NetMon pings the IP; otherwise it pings the hostname.
+* Type a hostname, an IP address, or both. If an IP address is given, DevMon pings the IP; otherwise it pings the hostname.
 * Invalid IP addresses and devices already in the list are refused. IPv4 addresses need all 4 parts, without leading zeros (e.g. `192.168.1.10`).
 
 **Files** (bottom row):
@@ -110,12 +110,12 @@ If you saved, loaded, created or closed a file in the Devices window, closing it
 
 Click **Ok** to save; the new interval is used right away.
 
-### What NetMon remembers
+### What DevMon remembers
 
-At startup NetMon reopens the last preset you loaded or saved (if the file still exists), with the last theme and ping interval.
-If you never chose a theme, NetMon follows the Windows app theme.
+At startup DevMon reopens the last preset you loaded or saved (if the file still exists), with the last theme and ping interval.
+If you never chose a theme, DevMon follows the Windows app theme.
 
-The settings are stored in the registry under `HKEY_CURRENT_USER\Software\Remus RIGO\NetMon-VB.NET`.
+The settings are stored in the registry under `HKEY_CURRENT_USER\Software\Remus RIGO\DevMon-VB.NET`.
 
 ### Preset files
 
@@ -135,5 +135,5 @@ Presets are plain JSON and can be edited with any text editor:
 1. Delete the folder you copied in step 2 of *Install* (this also deletes your presets).
 2. Optional: remove the settings by running in a Command Prompt:
    ```
-   reg delete "HKCU\Software\Remus RIGO\NetMon-VB.NET" /f
+   reg delete "HKCU\Software\Remus RIGO\DevMon-VB.NET" /f
    ```

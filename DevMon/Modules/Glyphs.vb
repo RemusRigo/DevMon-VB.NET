@@ -26,6 +26,8 @@ Public Module Glyphs
    Public ReadOnly Cancel As String = ChrW(&HE711)
    Public ReadOnly Sun As String = ChrW(&HE706)
    Public ReadOnly Moon As String = ChrW(&HE708)
+   Public ReadOnly Up As String = ChrW(&HE74A)
+   Public ReadOnly Down As String = ChrW(&HE74B)
 
    Private Function PickFont() As String
       Using fonts As New InstalledFontCollection()

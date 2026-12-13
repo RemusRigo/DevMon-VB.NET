@@ -86,8 +86,8 @@ Public Class frmMonitor
    End Sub
 
    Private Sub UpdateTitle()
-      ' "NetMon - office" for Presets\office.json
-      Text = If(_presetPath Is Nothing, "NetMon", $"NetMon - {IO.Path.GetFileNameWithoutExtension(_presetPath)}")
+      ' "DevMon - office" for Presets\office.json
+      Text = If(_presetPath Is Nothing, "DevMon", $"DevMon - {IO.Path.GetFileNameWithoutExtension(_presetPath)}")
    End Sub
 
    Private Sub btnTheme_Click(sender As Object, e As EventArgs) Handles btnTheme.Click
@@ -100,6 +100,8 @@ Public Class frmMonitor
 
    Private Sub ApplyTheme()
       Theme.Apply(Me)
+      pnlOptions.BackColor = Theme.Current.Bar
+      pnlInfo.BackColor = Theme.Current.Bar
       ' show the theme you switch TO
       btnTheme.Glyph = If(Theme.IsDark, Glyphs.Sun, Glyphs.Moon)
       tipCards.SetToolTip(btnTheme, If(Theme.IsDark, "Switch to light theme", "Switch to dark theme"))

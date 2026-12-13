@@ -1,8 +1,8 @@
-# NetMon
-NetMon: a Windows network monitor that pings your devices and shows which ones are online
+# DevMon
+DevMon: a Windows network monitor that pings your devices and shows which ones are online
 
-![Screenshot](https://github.com/RemusRigo/NetMon-VB.NET/blob/main/Screenshots/Screenshot1.png)<br>
-![Screenshot](https://github.com/RemusRigo/NetMon-VB.NET/blob/main/Screenshots/Screenshot2.png)
+![Screenshot](https://github.com/RemusRigo/DevMon-VB.NET/blob/main/Screenshots/Screenshot1.png)<br>
+![Screenshot](https://github.com/RemusRigo/DevMon-VB.NET/blob/main/Screenshots/Screenshot2.png)
 
 
 
@@ -50,12 +50,14 @@ See the [User's Guide](Users%20Guide.md) for downloads, runtimes, installation a
 <br>
 ![status](https://img.shields.io/badge/status-in%20progress-orange)
 <br>
-![Downloads](https://img.shields.io/github/downloads/RemusRigo/NetMon-VB.NET/total)
+![Downloads](https://img.shields.io/github/downloads/RemusRigo/DevMon-VB.NET/total)
 
 
 
 ## 🗺️ Roadmap
 
+* 2026-12-13: Mod: Little changes in Monitor form UI
+* 2026-12-13: Add: two buttons in Devices to move Up/down the items in ListView
 * 2026-12-13: Add: [Connection](https://www.flaticon.com/free-icon/connection_498896) icon by [Magnific](https://www.flaticon.com/authors/magnific)
 * 2026-12-13: Add: preset name (without extension) in the main window and Devices window titles
 * 2026-12-12: Add: save prompt for unsaved changes in the Devices window
