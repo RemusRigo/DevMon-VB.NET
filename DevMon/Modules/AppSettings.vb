@@ -9,9 +9,20 @@ Imports Microsoft.Win32
 ''' <summary>User settings stored in HKEY_CURRENT_USER\&lt;AppData.appRegKey&gt;.</summary>
 Public Module AppSettings
 
+   Enum ShowDevicesMode
+      ShowAll
+      ShowOnline
+      ShowOffline
+   End Enum
+
    Public Const MinPingIntervalSeconds As Integer = 1
    Public Const MaxPingIntervalSeconds As Integer = 3600
    Public Const DefaultPingIntervalSeconds As Integer = 5
+
+   ' device card width / height in percent of the base card (200 x 52 px)
+   Public Const MinCardSize As Integer = 75
+   Public Const MaxCardSize As Integer = 200
+   Public Const DefaultCardSize As Integer = 100
 
    ''' <summary>True = dark, False = light, Nothing = never chosen (follow Windows).</summary>
    Public Property DarkTheme As Boolean?
@@ -35,6 +46,30 @@ Public Module AppSettings
       End Set
    End Property
 
+   ''' <summary>Which device cards the main form shows. Default: ShowAll.</summary>
+   Public Property ShowDevices As ShowDevicesMode
+      Get
+         Dim mode As ShowDevicesMode
+         If [Enum].TryParse(TryCast(ReadValue("ShowDevices"), String), mode) AndAlso
+            [Enum].IsDefined(GetType(ShowDevicesMode), mode) Then Return mode
+         Return ShowDevicesMode.ShowAll
+      End Get
+      Set(value As ShowDevicesMode)
+         WriteValue("ShowDevices", value.ToString(), RegistryValueKind.String)
+      End Set
+   End Property
+
+   ''' <summary>Encrypt presets with a password (Devices: "Encrypt files"). Default: False.</summary>
+   Public Property EncryptPresets As Boolean
+      Get
+         Dim v = ReadValue("EncryptPresets")
+         Return TypeOf v Is Integer AndAlso CInt(v) <> 0
+      End Get
+      Set(value As Boolean)
+         WriteValue("EncryptPresets", If(value, 1, 0), RegistryValueKind.DWord)
+      End Set
+   End Property
+
    Public Property PingIntervalSeconds As Integer
       Get
          Dim v = ReadValue("PingInterval")
@@ -45,6 +80,36 @@ Public Module AppSettings
          WriteValue("PingInterval", Clamp(value), RegistryValueKind.DWord)
       End Set
    End Property
+
+   ''' <summary>Device card width in percent (MinCardSize..MaxCardSize).</summary>
+   Public Property CardWidth As Integer
+      Get
+         Return ReadCardSize("CardWidth")
+      End Get
+      Set(value As Integer)
+         WriteValue("CardWidth", ClampCardSize(value), RegistryValueKind.DWord)
+      End Set
+   End Property
+
+   ''' <summary>Device card height in percent (MinCardSize..MaxCardSize).</summary>
+   Public Property CardHeight As Integer
+      Get
+         Return ReadCardSize("CardHeight")
+      End Get
+      Set(value As Integer)
+         WriteValue("CardHeight", ClampCardSize(value), RegistryValueKind.DWord)
+      End Set
+   End Property
+
+   Private Function ReadCardSize(name As String) As Integer
+      Dim v = ReadValue(name)
+      If TypeOf v Is Integer Then Return ClampCardSize(CInt(v))
+      Return DefaultCardSize
+   End Function
+
+   Private Function ClampCardSize(percent As Integer) As Integer
+      Return Math.Min(MaxCardSize, Math.Max(MinCardSize, percent))
+   End Function
 
    Private Function Clamp(seconds As Integer) As Integer
       Return Math.Min(MaxPingIntervalSeconds, Math.Max(MinPingIntervalSeconds, seconds))

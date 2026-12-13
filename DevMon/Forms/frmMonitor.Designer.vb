@@ -30,6 +30,9 @@ Partial Class frmMonitor
       btnDevices = New RoundButton()
       btnLoad = New RoundButton()
       pnlInfo = New Panel()
+      rbtnAll = New RadioButton()
+      rbtnOffline = New RadioButton()
+      rbtnOnline = New RadioButton()
       lblOffline = New Label()
       lblOnline = New Label()
       tipCards = New ToolTip(components)
@@ -102,6 +105,9 @@ Partial Class frmMonitor
       ' 
       ' pnlInfo
       ' 
+      pnlInfo.Controls.Add(rbtnAll)
+      pnlInfo.Controls.Add(rbtnOffline)
+      pnlInfo.Controls.Add(rbtnOnline)
       pnlInfo.Controls.Add(lblOffline)
       pnlInfo.Controls.Add(lblOnline)
       pnlInfo.Dock = DockStyle.Bottom
@@ -109,6 +115,41 @@ Partial Class frmMonitor
       pnlInfo.Name = "pnlInfo"
       pnlInfo.Size = New Size(800, 37)
       pnlInfo.TabIndex = 3
+      ' 
+      ' rbtnAll
+      ' 
+      rbtnAll.Anchor = AnchorStyles.Bottom Or AnchorStyles.Right
+      rbtnAll.AutoSize = True
+      rbtnAll.Checked = True
+      rbtnAll.Location = New Point(749, 11)
+      rbtnAll.Name = "rbtnAll"
+      rbtnAll.Size = New Size(39, 19)
+      rbtnAll.TabIndex = 4
+      rbtnAll.TabStop = True
+      rbtnAll.Text = "All"
+      rbtnAll.UseVisualStyleBackColor = True
+      ' 
+      ' rbtnOffline
+      ' 
+      rbtnOffline.Anchor = AnchorStyles.Bottom Or AnchorStyles.Right
+      rbtnOffline.AutoSize = True
+      rbtnOffline.Location = New Point(680, 11)
+      rbtnOffline.Name = "rbtnOffline"
+      rbtnOffline.Size = New Size(61, 19)
+      rbtnOffline.TabIndex = 3
+      rbtnOffline.Text = "Offline"
+      rbtnOffline.UseVisualStyleBackColor = True
+      ' 
+      ' rbtnOnline
+      ' 
+      rbtnOnline.Anchor = AnchorStyles.Bottom Or AnchorStyles.Right
+      rbtnOnline.AutoSize = True
+      rbtnOnline.Location = New Point(614, 11)
+      rbtnOnline.Name = "rbtnOnline"
+      rbtnOnline.Size = New Size(60, 19)
+      rbtnOnline.TabIndex = 2
+      rbtnOnline.Text = "Online"
+      rbtnOnline.UseVisualStyleBackColor = True
       ' 
       ' lblOffline
       ' 
@@ -155,5 +196,8 @@ Partial Class frmMonitor
    Friend WithEvents lblOnline As Label
    Friend WithEvents tipCards As ToolTip
    Friend WithEvents btnSettings As RoundButton
+   Friend WithEvents rbtnAll As RadioButton
+   Friend WithEvents rbtnOffline As RadioButton
+   Friend WithEvents rbtnOnline As RadioButton
 
 End Class

@@ -56,6 +56,10 @@ See the [User's Guide](Users%20Guide.md) for downloads, runtimes, installation a
 
 ## 🗺️ Roadmap
 
+* 2026-12-13: Add: Encrypt Presets: Key is saved in the registry, protected with Windows DPAPI (only your Windows account on this PC can read it)
+* 2026-12-13: Mod: rename all .json files to .cfg
+* 2026-12-13: Add: Settings: Width % and Heigth % of the Device Card in the settings
+* 2026-12-13: Add: Monitor: switch between show online/offline/all
 * 2026-12-13: Mod: UI in Monitor form (Options and Info panel are a littke lighter)
 * 2026-12-13: Add: two buttons in Devices to move Up/down the items in ListView
 * 2026-12-13: Add: [Connection](https://www.flaticon.com/free-icon/connection_498896) icon by [Magnific](https://www.flaticon.com/authors/magnific)

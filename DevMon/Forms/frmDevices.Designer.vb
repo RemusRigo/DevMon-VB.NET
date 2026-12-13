@@ -23,6 +23,7 @@ Partial Class frmDevices
    <System.Diagnostics.DebuggerStepThrough()> _
    Private Sub InitializeComponent()
       pnlAddDevice = New Panel()
+      btnDown = New RoundButton()
       btnUp = New RoundButton()
       btnEdit = New RoundButton()
       btnDelete = New RoundButton()
@@ -30,13 +31,14 @@ Partial Class frmDevices
       txtBoxIPAddress = New CueTextBox()
       txtBoxHostname = New CueTextBox()
       pnlInfo = New Panel()
+      txtBoxPsw = New CueTextBox()
+      chkBoxEncryptPresets = New CheckBox()
       btnClose = New RoundButton()
       btnSave = New RoundButton()
       btnNew = New RoundButton()
       btnLoad = New RoundButton()
       btnOk = New RoundButton()
       lvDevices = New ListView()
-      btnDown = New RoundButton()
       pnlAddDevice.SuspendLayout()
       pnlInfo.SuspendLayout()
       SuspendLayout()
@@ -55,6 +57,15 @@ Partial Class frmDevices
       pnlAddDevice.Name = "pnlAddDevice"
       pnlAddDevice.Size = New Size(800, 47)
       pnlAddDevice.TabIndex = 0
+      ' 
+      ' btnDown
+      ' 
+      btnDown.FlatStyle = FlatStyle.Flat
+      btnDown.Location = New Point(732, 10)
+      btnDown.Name = "btnDown"
+      btnDown.Size = New Size(34, 28)
+      btnDown.TabIndex = 9
+      btnDown.UseVisualStyleBackColor = True
       ' 
       ' btnUp
       ' 
@@ -111,6 +122,8 @@ Partial Class frmDevices
       ' 
       ' pnlInfo
       ' 
+      pnlInfo.Controls.Add(txtBoxPsw)
+      pnlInfo.Controls.Add(chkBoxEncryptPresets)
       pnlInfo.Controls.Add(btnClose)
       pnlInfo.Controls.Add(btnSave)
       pnlInfo.Controls.Add(btnNew)
@@ -121,6 +134,26 @@ Partial Class frmDevices
       pnlInfo.Name = "pnlInfo"
       pnlInfo.Size = New Size(800, 43)
       pnlInfo.TabIndex = 2
+      ' 
+      ' txtBoxPsw
+      ' 
+      txtBoxPsw.Anchor = AnchorStyles.Bottom Or AnchorStyles.Left
+      txtBoxPsw.Location = New Point(500, 12)
+      txtBoxPsw.Name = "txtBoxPsw"
+      txtBoxPsw.Size = New Size(186, 23)
+      txtBoxPsw.TabIndex = 6
+      txtBoxPsw.UseSystemPasswordChar = True
+      ' 
+      ' chkBoxEncryptPresets
+      ' 
+      chkBoxEncryptPresets.Anchor = AnchorStyles.Bottom Or AnchorStyles.Left
+      chkBoxEncryptPresets.AutoSize = True
+      chkBoxEncryptPresets.Location = New Point(410, 14)
+      chkBoxEncryptPresets.Name = "chkBoxEncryptPresets"
+      chkBoxEncryptPresets.Size = New Size(90, 19)
+      chkBoxEncryptPresets.TabIndex = 5
+      chkBoxEncryptPresets.Text = "Encrypt files"
+      chkBoxEncryptPresets.UseVisualStyleBackColor = True
       ' 
       ' btnClose
       ' 
@@ -183,15 +216,6 @@ Partial Class frmDevices
       lvDevices.TabIndex = 1
       lvDevices.UseCompatibleStateImageBehavior = False
       ' 
-      ' btnDown
-      ' 
-      btnDown.FlatStyle = FlatStyle.Flat
-      btnDown.Location = New Point(732, 10)
-      btnDown.Name = "btnDown"
-      btnDown.Size = New Size(34, 28)
-      btnDown.TabIndex = 9
-      btnDown.UseVisualStyleBackColor = True
-      ' 
       ' frmDevices
       ' 
       AutoScaleDimensions = New SizeF(7F, 15F)
@@ -206,6 +230,7 @@ Partial Class frmDevices
       pnlAddDevice.ResumeLayout(False)
       pnlAddDevice.PerformLayout()
       pnlInfo.ResumeLayout(False)
+      pnlInfo.PerformLayout()
       ResumeLayout(False)
    End Sub
    Friend WithEvents pnlAddDevice As Panel
@@ -223,4 +248,6 @@ Partial Class frmDevices
    Friend WithEvents btnEdit As RoundButton
    Friend WithEvents btnUp As RoundButton
    Friend WithEvents btnDown As RoundButton
+   Friend WithEvents txtBoxPsw As CueTextBox
+   Friend WithEvents chkBoxEncryptPresets As CheckBox
 End Class

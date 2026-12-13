@@ -27,6 +27,10 @@
      <!-- the same icon, embedded for the forms (AppData.AppIcon) -->
      <EmbeddedResource Include="$(ApplicationIcon)" LogicalName="AppIcon.ico" />
    </ItemGroup>
+   <ItemGroup>
+      <EmbeddedResource Include="Res\PayPal.png" LogicalName="PayPal.png" />
+      <EmbeddedResource Include="Res\Revolut.png" LogicalName="Revolut.png" />
+   </ItemGroup>
 
   <ItemGroup>
     <Import Include="System.Data" />
@@ -47,6 +51,11 @@
       <Generator>MyApplicationCodeGenerator</Generator>
       <LastGenOutput>Application.Designer.vb</LastGenOutput>
     </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- DPAPI: protects the remembered preset keys (PresetCrypto) -->
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.0" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(TargetFramework)' == 'net48'">

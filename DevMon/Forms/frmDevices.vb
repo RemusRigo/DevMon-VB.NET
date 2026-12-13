@@ -9,11 +9,14 @@ Public Class frmDevices
    Private Const BaseTitle As String = "Devices"
 
    Private ReadOnly _devices As New List(Of Device)
-   Private _currentPath As String      ' JSON file being edited, Nothing if none
+   Private _currentPath As String      ' preset (.cfg) being edited, Nothing if none
    Private _dirty As Boolean           ' list changed since the last load / save
    Private _editing As Device          ' device loaded into the textboxes by Edit, Nothing if not editing
    Private ReadOnly _saved As New List(Of Device)   ' the list as last loaded / saved (what is on disk)
    Private _fileChanged As Boolean     ' a file was saved, loaded, created or closed in this window
+   Private _key As PresetKey           ' key of the current file, Nothing if it is plain text
+   Private _keyPassword As String      ' the password _key was made from
+   Private _settingPswUi As Boolean    ' the code is setting the password controls: not a user change
 
    Public Sub New()
       Me.New(Nothing, Nothing)
@@ -62,6 +65,22 @@ Public Class frmDevices
 
       txtBoxHostname.Cue = Glyphs.House & " HostName"
       txtBoxIPAddress.Cue = Glyphs.Globe & " IP Address"
+      txtBoxPsw.Cue = Glyphs.Lock & " Password"
+
+      ' an encrypted preset (opened by the monitor with its remembered key) needs its password here
+      Dim key As PresetKey = Nothing, password As String = Nothing
+      If _currentPath IsNot Nothing AndAlso IO.File.Exists(_currentPath) AndAlso DeviceStore.IsEncrypted(_currentPath) Then
+         Dim loaded As List(Of Device) = Nothing
+         If Not AskPassword(_currentPath, loaded, key, password) Then
+            DialogResult = DialogResult.Cancel     ' no password: close the form
+            Return
+         End If
+         _devices.Clear()
+         _devices.AddRange(loaded)
+         _saved.Clear()
+         _saved.AddRange(loaded)
+      End If
+      SetPasswordUi(key, password)
 
       AcceptButton = btnAdd           ' Enter in the textboxes adds the device
       Theme.Apply(Me)
@@ -269,9 +288,9 @@ Public Class frmDevices
    End Sub
 
    Private Sub btnNew_Click(sender As Object, e As EventArgs) Handles btnNew.Click
-      ' create a new, empty json file and start editing it
+      ' create a new, empty preset and start editing it (encrypted if "Encrypt files" is checked)
       If Not ConfirmSaveChanges() Then Return
-      Dim path = DeviceStore.AskSavePath(Me, "New devices file", "new devices.json")
+      Dim path = DeviceStore.AskSavePath(Me, "New devices file", "new devices." & DeviceStore.PresetExt)
       If path Is Nothing Then Return
       Dim previous = _devices.ToList()
       _devices.Clear()
@@ -295,17 +314,24 @@ Public Class frmDevices
       _saved.Clear()
       _currentPath = Nothing
       _dirty = False
+      SetPasswordUi(Nothing, Nothing)
       RefreshList()
       UpdateTitle()
    End Sub
 
    Private Sub btnLoad_Click(sender As Object, e As EventArgs) Handles btnLoad.Click
-      ' load devices from json file in <exe folder>\Presets\*.json
+      ' load devices from a preset in <exe folder>\Presets\*.cfg (asks for the password if it is encrypted)
       If Not ConfirmSaveChanges() Then Return
       Dim path = DeviceStore.AskOpenPath(Me)
       If path Is Nothing Then Return
       Try
-         Dim loaded = DeviceStore.Load(path)
+         Dim loaded As List(Of Device) = Nothing
+         Dim key As PresetKey = Nothing, password As String = Nothing
+         If DeviceStore.IsEncrypted(path) Then
+            If Not AskPassword(path, loaded, key, password) Then Return
+         Else
+            loaded = DeviceStore.Load(path)
+         End If
          _devices.Clear()
          _devices.AddRange(loaded)
          _saved.Clear()
@@ -313,6 +339,7 @@ Public Class frmDevices
          _fileChanged = True
          _currentPath = path
          _dirty = False
+         SetPasswordUi(key, password)
          RefreshList()
          UpdateTitle()
       Catch ex As Exception
@@ -321,7 +348,7 @@ Public Class frmDevices
    End Sub
 
    Private Sub btnOk_Click(sender As Object, e As EventArgs) Handles btnOk.Click
-      ' save devices to the current json file (asks for one if none is open)
+      ' save devices to the current preset (asks for one if none is open)
       If Not SaveCurrent() Then Return    ' save cancelled or failed: stay in the dialog
       DialogResult = DialogResult.OK
    End Sub
@@ -334,8 +361,19 @@ Public Class frmDevices
    End Function
 
    Private Function SaveTo(path As String) As Boolean
+      Dim key As PresetKey = Nothing
+      If chkBoxEncryptPresets.Checked Then
+         Dim password = txtBoxPsw.Text
+         If password = "" Then
+            ShowWarning("Enter a password to encrypt the file, or uncheck 'Encrypt files'.", "Save devices")
+            txtBoxPsw.Focus()
+            Return False
+         End If
+         ' same password: keep the key (and its salt), so the remembered key stays valid
+         key = If(_key IsNot Nothing AndAlso password = _keyPassword, _key, PresetKey.Create(password))
+      End If
       Try
-         DeviceStore.Save(path, _devices)
+         DeviceStore.Save(path, _devices, key)
       Catch ex As Exception
          MessageBox.Show(Me, $"Could not save '{path}':{vbCrLf}{ex.Message}", "Save devices", MessageBoxButtons.OK, MessageBoxIcon.Error)
          Return False
@@ -345,9 +383,68 @@ Public Class frmDevices
       _fileChanged = True
       _currentPath = path
       _dirty = False
+      _key = key
+      _keyPassword = If(key Is Nothing, Nothing, txtBoxPsw.Text)
       UpdateTitle()
       Return True
    End Function
+
+   '-----------------------------------------------------------------------------------------------
+   ' Encryption
+
+   ''' <summary>Asks for the password of an encrypted preset and loads it. False if cancelled.</summary>
+   Private Function AskPassword(path As String, ByRef devices As List(Of Device), ByRef key As PresetKey, ByRef password As String) As Boolean
+      Dim loaded As List(Of Device) = Nothing
+      Dim fileKey As PresetKey = Nothing
+      Dim check = Function(pw As String) As String
+                     Try
+                        loaded = DeviceStore.Load(path, pw, fileKey)
+                        Return Nothing
+                     Catch ex As Security.Cryptography.CryptographicException
+                        Return "Wrong password."
+                     Catch ex As Exception
+                        Return ex.Message
+                     End Try
+                  End Function
+      Using f As New frmPassword(IO.Path.GetFileName(path), check)
+         If f.ShowDialog(Me) <> DialogResult.OK Then Return False
+         devices = loaded
+         key = fileKey
+         password = f.Password
+      End Using
+      Return True
+   End Function
+
+   ''' <summary>Shows the encryption state of the current file: an encrypted file shows its password;
+   ''' a plain file is unchecked; with no file open the last choice (registry) is used.</summary>
+   Private Sub SetPasswordUi(key As PresetKey, password As String)
+      _key = key
+      _keyPassword = password
+      _settingPswUi = True
+      If key IsNot Nothing Then
+         chkBoxEncryptPresets.Checked = True
+      ElseIf _currentPath IsNot Nothing Then
+         chkBoxEncryptPresets.Checked = False
+      Else
+         chkBoxEncryptPresets.Checked = AppSettings.EncryptPresets
+      End If
+      txtBoxPsw.Text = If(password, "")
+      txtBoxPsw.Enabled = chkBoxEncryptPresets.Checked
+      _settingPswUi = False
+   End Sub
+
+   Private Sub chkBoxEncryptPresets_CheckedChanged(sender As Object, e As EventArgs) Handles chkBoxEncryptPresets.CheckedChanged
+      txtBoxPsw.Enabled = chkBoxEncryptPresets.Checked
+      If _settingPswUi Then Return
+      AppSettings.EncryptPresets = chkBoxEncryptPresets.Checked     ' registry: EncryptPresets
+      If chkBoxEncryptPresets.Checked AndAlso txtBoxPsw.Text = "" Then txtBoxPsw.Focus()
+      If _currentPath IsNot Nothing Then MarkDirty()               ' saving will (de)crypt the file
+   End Sub
+
+   Private Sub txtBoxPsw_TextChanged(sender As Object, e As EventArgs) Handles txtBoxPsw.TextChanged
+      If _settingPswUi OrElse Not chkBoxEncryptPresets.Checked Then Return
+      If _currentPath IsNot Nothing Then MarkDirty()               ' saving will use the new password
+   End Sub
 
    ''' <summary>If there are unsaved changes, asks to save them. False if the user cancelled.</summary>
    Private Function ConfirmSaveChanges() As Boolean
