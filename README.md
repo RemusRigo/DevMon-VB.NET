@@ -56,7 +56,7 @@ See the [User's Guide](Users%20Guide.md) for downloads, runtimes, installation a
 
 ## 🗺️ Roadmap
 
-* 2026-12-13: Mod: Little changes in Monitor form UI
+* 2026-12-13: Mod: UI in Monitor form (Options and Info panel are a littke lighter)
 * 2026-12-13: Add: two buttons in Devices to move Up/down the items in ListView
 * 2026-12-13: Add: [Connection](https://www.flaticon.com/free-icon/connection_498896) icon by [Magnific](https://www.flaticon.com/authors/magnific)
 * 2026-12-13: Add: preset name (without extension) in the main window and Devices window titles
