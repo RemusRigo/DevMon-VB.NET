@@ -44,7 +44,6 @@ Partial Class frmMonitor
       ' 
       pnlDisplay.Anchor = AnchorStyles.Top Or AnchorStyles.Bottom Or AnchorStyles.Left Or AnchorStyles.Right
       pnlDisplay.AutoScroll = True
-      pnlDisplay.BorderStyle = BorderStyle.FixedSingle
       pnlDisplay.Location = New Point(3, 41)
       pnlDisplay.Name = "pnlDisplay"
       pnlDisplay.Padding = New Padding(6)

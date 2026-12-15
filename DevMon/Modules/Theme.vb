@@ -102,7 +102,7 @@ Public NotInheritable Class Theme
             c.BackColor = p.InputBack
             c.ForeColor = p.Fore
             DirectCast(c, TextBox).BorderStyle = BorderStyle.FixedSingle
-         ElseIf TypeOf c Is ListView OrElse TypeOf c Is NumericUpDown Then
+         ElseIf TypeOf c Is ListView OrElse TypeOf c Is ListBox OrElse TypeOf c Is NumericUpDown Then
             c.BackColor = p.InputBack
             c.ForeColor = p.Fore
          End If

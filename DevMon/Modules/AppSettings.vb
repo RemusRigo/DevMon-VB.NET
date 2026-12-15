@@ -36,15 +36,28 @@ Public Module AppSettings
       End Set
    End Property
 
-   ''' <summary>Preset loaded on startup. Nothing if none.</summary>
+   ''' <summary>Preset loaded on startup: full path in the Presets folder, Nothing if none.
+   ''' The registry keeps only the file name (an older full path is reduced to its file name).</summary>
    Public Property LastPreset As String
       Get
-         Return TryCast(ReadValue("LastPreset"), String)
+         Dim name = PresetFileName(TryCast(ReadValue("LastPreset"), String))
+         Return If(name Is Nothing, Nothing, IO.Path.Combine(DeviceStore.PresetsFolder, name))
       End Get
       Set(value As String)
-         WriteValue("LastPreset", If(value, ""), RegistryValueKind.String)
+         WriteValue("LastPreset", If(PresetFileName(value), ""), RegistryValueKind.String)
       End Set
    End Property
+
+   ''' <summary>The file name of a preset path (or name), Nothing if empty or invalid.</summary>
+   Private Function PresetFileName(value As String) As String
+      If String.IsNullOrWhiteSpace(value) Then Return Nothing
+      Try
+         Dim name = IO.Path.GetFileName(value.Trim())
+         Return If(name = "", Nothing, name)
+      Catch
+         Return Nothing      ' invalid characters
+      End Try
+   End Function
 
    ''' <summary>Which device cards the main form shows. Default: ShowAll.</summary>
    Public Property ShowDevices As ShowDevicesMode

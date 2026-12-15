@@ -26,6 +26,7 @@ Public Class frmPassword
       MaximizeBox = False
       MinimizeBox = False
       ShowInTaskbar = False
+      ShowIcon = False
       StartPosition = FormStartPosition.CenterParent
       AutoScaleMode = AutoScaleMode.Font
       ClientSize = New Size(340, 142)

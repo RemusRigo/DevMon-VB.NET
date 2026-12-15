@@ -69,7 +69,7 @@ Public Class frmDevices
 
       ' an encrypted preset (opened by the monitor with its remembered key) needs its password here
       Dim key As PresetKey = Nothing, password As String = Nothing
-      If _currentPath IsNot Nothing AndAlso IO.File.Exists(_currentPath) AndAlso DeviceStore.IsEncrypted(_currentPath) Then
+      If _currentPath IsNot Nothing AndAlso IsEncryptedFile(_currentPath) Then
          Dim loaded As List(Of Device) = Nothing
          If Not AskPassword(_currentPath, loaded, key, password) Then
             DialogResult = DialogResult.Cancel     ' no password: close the form
@@ -391,6 +391,24 @@ Public Class frmDevices
 
    '-----------------------------------------------------------------------------------------------
    ' Encryption
+
+   ''' <summary>True if the file exists and is encrypted; False if it cannot be read (it is then treated as plain).</summary>
+   Private Shared Function IsEncryptedFile(path As String) As Boolean
+      Try
+         Return IO.File.Exists(path) AndAlso DeviceStore.IsEncrypted(path)
+      Catch
+         Return False
+      End Try
+   End Function
+
+   ' Enter in the password box must not press Add / Update (AcceptButton)
+   Private Sub txtBoxPsw_Enter(sender As Object, e As EventArgs) Handles txtBoxPsw.Enter
+      AcceptButton = Nothing
+   End Sub
+
+   Private Sub txtBoxPsw_Leave(sender As Object, e As EventArgs) Handles txtBoxPsw.Leave
+      AcceptButton = If(_editing IsNot Nothing, btnEdit, btnAdd)
+   End Sub
 
    ''' <summary>Asks for the password of an encrypted preset and loads it. False if cancelled.</summary>
    Private Function AskPassword(path As String, ByRef devices As List(Of Device), ByRef key As PresetKey, ByRef password As String) As Boolean

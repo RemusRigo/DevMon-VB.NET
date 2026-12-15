@@ -43,10 +43,10 @@ Public Class frmMonitor
       LoadLastPreset()
    End Sub
 
-   ''' <summary>Reopens the preset used last time, if it still exists.</summary>
+   ''' <summary>Reopens the preset used last time, if it still exists and is in the Presets folder.</summary>
    Private Sub LoadLastPreset()
       Dim path = AppSettings.LastPreset
-      If String.IsNullOrEmpty(path) OrElse Not IO.File.Exists(path) Then Return
+      If Not DeviceStore.IsPresetPath(path) OrElse Not IO.File.Exists(path) Then Return
       Try
          SetDevices(DeviceStore.Load(path))
          SetPresetPath(path)
@@ -164,7 +164,7 @@ Public Class frmMonitor
    End Sub
 
    Private Sub btnTheme_Click(sender As Object, e As EventArgs) Handles btnTheme.Click
-      Theme.Toggle
+      Theme.Toggle()
    End Sub
 
    Private Sub Theme_Changed(sender As Object, e As EventArgs)

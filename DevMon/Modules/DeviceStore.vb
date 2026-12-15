@@ -13,18 +13,42 @@ Imports System.Text.Json
 Public Module DeviceStore
 
    Public Const PresetExt As String = "cfg"
-   Private Const PresetFilter As String = "Device presets (*.cfg)|*.cfg"
 
    Public ReadOnly Property PresetsFolder As String = Path.Combine(AppContext.BaseDirectory, "Presets")
 
-   ''' <summary>Last preset loaded or saved, used as the default in the file dialogs.</summary>
+   ''' <summary>Last preset loaded or saved, preselected in frmLoad / frmSave.</summary>
    Public Property LastPresetPath As String
 
    ' case-insensitive: hand-edited files may use "hostname" / "ipaddress"
    Private ReadOnly JsonOptions As New JsonSerializerOptions With {.WriteIndented = True, .PropertyNameCaseInsensitive = True}
 
+   ''' <summary>True if path is a *.cfg file directly in the Presets folder (not in a subfolder,
+   ''' not reached through "..", and not a link to a file elsewhere).</summary>
+   Public Function IsPresetPath(filePath As String) As Boolean
+      If String.IsNullOrWhiteSpace(filePath) Then Return False
+      Try
+         Dim full = Path.GetFullPath(filePath)
+         Dim folder = Path.GetFullPath(PresetsFolder).TrimEnd(Path.DirectorySeparatorChar)
+         If Not String.Equals(Path.GetDirectoryName(full), folder, StringComparison.OrdinalIgnoreCase) Then Return False
+         If Not String.Equals(Path.GetExtension(full), "." & PresetExt, StringComparison.OrdinalIgnoreCase) Then Return False
+         ' a symbolic link / junction in Presets could point anywhere
+         If File.Exists(full) AndAlso (File.GetAttributes(full) And FileAttributes.ReparsePoint) <> 0 Then Return False
+         Return True
+      Catch
+         Return False      ' invalid path
+      End Try
+   End Function
+
+   ''' <summary>Throws if path is not a preset in the Presets folder.</summary>
+   Private Sub CheckPresetPath(filePath As String)
+      If Not IsPresetPath(filePath) Then
+         Throw New UnauthorizedAccessException($"Presets can only be loaded from and saved to {PresetsFolder} (*.{PresetExt}).")
+      End If
+   End Sub
+
    ''' <summary>True if the file is password-encrypted.</summary>
    Public Function IsEncrypted(filePath As String) As Boolean
+      CheckPresetPath(filePath)
       Dim head(5) As Byte
       Using fs = File.OpenRead(filePath)
          Dim n = fs.Read(head, 0, head.Length)
@@ -35,13 +59,18 @@ Public Module DeviceStore
    ''' <summary>Loads a preset without asking for a password (monitor): an encrypted preset
    ''' is opened with the key remembered on this PC when its password was last entered.</summary>
    Public Function Load(filePath As String) As List(Of Device)
+      CheckPresetPath(filePath)
       Dim data = File.ReadAllBytes(filePath)
       If PresetCrypto.IsEncrypted(data) Then
          Dim key = PresetCrypto.FindKey(PresetCrypto.ReadSalt(data))
-         If key Is Nothing Then
-            Throw New InvalidOperationException("This preset is encrypted. Open it once in Devices and enter its password, then the monitor can load it.")
-         End If
-         data = PresetCrypto.Decrypt(data, key)
+         Const NeedPassword = "This preset is encrypted. Open it once in Devices and enter its password, then the monitor can load it."
+         If key Is Nothing Then Throw New InvalidOperationException(NeedPassword)
+         Try
+            data = PresetCrypto.Decrypt(data, key)
+         Catch ex As Security.Cryptography.CryptographicException
+            ' the remembered key no longer fits (file changed or damaged)
+            Throw New InvalidOperationException(NeedPassword, ex)
+         End Try
       End If
       Return Parse(data, filePath)
    End Function
@@ -50,6 +79,7 @@ Public Module DeviceStore
    ''' Throws CryptographicException if the password is wrong.</summary>
    ''' <param name="key">The key of the file, Nothing if the file is plain text.</param>
    Public Function Load(filePath As String, password As String, ByRef key As PresetKey) As List(Of Device)
+      CheckPresetPath(filePath)
       Dim data = File.ReadAllBytes(filePath)
       key = Nothing
       If PresetCrypto.IsEncrypted(data) Then
@@ -71,7 +101,8 @@ Public Module DeviceStore
 
    ''' <summary>Saves a preset, encrypted with key, or as plain text if key is Nothing.</summary>
    Public Sub Save(filePath As String, devices As IEnumerable(Of Device), Optional key As PresetKey = Nothing)
-      Directory.CreateDirectory(Path.GetDirectoryName(filePath))
+      CheckPresetPath(filePath)
+      Directory.CreateDirectory(PresetsFolder)
       Dim data = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(devices.ToList(), JsonOptions))
       If key IsNot Nothing Then
          data = PresetCrypto.Encrypt(data, key)
@@ -81,32 +112,39 @@ Public Module DeviceStore
       LastPresetPath = filePath
    End Sub
 
-   ''' <summary>Asks for a preset to open. Starts in the folder of the last preset (registry), if it still exists.</summary>
+   ''' <summary>File names (with .cfg) of the presets in the Presets folder, sorted by name.</summary>
+   Public Function ListPresets() As List(Of String)
+      Try
+         Directory.CreateDirectory(PresetsFolder)
+         Return Directory.EnumerateFiles(PresetsFolder, "*." & PresetExt).
+                Where(Function(f) IsPresetPath(f)).
+                Select(Function(f) Path.GetFileName(f)).
+                OrderBy(Function(n) n, StringComparer.CurrentCultureIgnoreCase).
+                ToList()
+      Catch
+         Return New List(Of String)()     ' folder not readable
+      End Try
+   End Function
+
+   ''' <summary>Asks for a preset to open (frmLoad lists the presets in the Presets folder). Preselects the last preset.</summary>
    ''' <returns>The chosen file, or Nothing if cancelled.</returns>
    Public Function AskOpenPath(owner As IWin32Window) As String
-      Directory.CreateDirectory(PresetsFolder)
+      If ListPresets().Count = 0 Then
+         MessageBox.Show(owner, $"There are no presets in:{vbCrLf}{PresetsFolder}", "Load devices", MessageBoxButtons.OK, MessageBoxIcon.Information)
+         Return Nothing
+      End If
       Dim last = If(LastPresetPath, AppSettings.LastPreset)
-      Dim lastFolder = If(String.IsNullOrEmpty(last), Nothing, Path.GetDirectoryName(last))
-      Dim useLast = lastFolder IsNot Nothing AndAlso Directory.Exists(lastFolder)
-      Using dlg As New OpenFileDialog With {
-         .Title = "Load devices",
-         .Filter = PresetFilter,
-         .InitialDirectory = If(useLast, lastFolder, PresetsFolder),
-         .FileName = If(useLast AndAlso File.Exists(last), Path.GetFileName(last), "")}
-         Return If(dlg.ShowDialog(owner) = DialogResult.OK, dlg.FileName, Nothing)
+      Using f As New frmLoad(If(IsPresetPath(last), Path.GetFileName(last), Nothing))
+         Return If(f.ShowDialog(owner) = DialogResult.OK, f.FilePath, Nothing)
       End Using
    End Function
 
-   ''' <summary>Asks where to save a preset. Returns Nothing if cancelled.</summary>
+   ''' <summary>Asks for the name of a preset to save (frmSave), in the Presets folder. Returns Nothing if cancelled.</summary>
    Public Function AskSavePath(owner As IWin32Window, Optional title As String = "Save devices", Optional fileName As String = Nothing) As String
       Directory.CreateDirectory(PresetsFolder)
-      Using dlg As New SaveFileDialog With {
-         .Title = title,
-         .Filter = PresetFilter,
-         .DefaultExt = PresetExt,
-         .InitialDirectory = If(LastPresetPath IsNot Nothing, Path.GetDirectoryName(LastPresetPath), PresetsFolder),
-         .FileName = If(fileName, If(LastPresetPath IsNot Nothing, Path.ChangeExtension(Path.GetFileName(LastPresetPath), PresetExt), "devices." & PresetExt))}
-         Return If(dlg.ShowDialog(owner) = DialogResult.OK, dlg.FileName, Nothing)
+      Dim name = If(fileName, If(LastPresetPath IsNot Nothing, Path.GetFileName(LastPresetPath), "devices"))
+      Using f As New frmSave(title, name)
+         Return If(f.ShowDialog(owner) = DialogResult.OK, f.FilePath, Nothing)
       End Using
    End Function
 
