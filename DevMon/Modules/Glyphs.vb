@@ -1,7 +1,7 @@
 '--------------------------------------------------------------------------------------------------
 ' Glyphs.vb: A module for managing font glyphs
 '    © 2026 Remus Rigo
-'       v1.0.20261213
+'       v1.0.20261216
 '--------------------------------------------------------------------------------------------------
 
 Imports System.Drawing.Text
@@ -29,6 +29,8 @@ Public Module Glyphs
    Public ReadOnly Up As String = ChrW(&HE74A)
    Public ReadOnly Down As String = ChrW(&HE74B)
    Public ReadOnly Lock As String = ChrW(&HE72E)
+   Public ReadOnly Info As String = ChrW(&HE946)
+   Public ReadOnly Switch As String = ChrW(&HE8AB)
 
    Private Function PickFont() As String
       Using fonts As New InstalledFontCollection()

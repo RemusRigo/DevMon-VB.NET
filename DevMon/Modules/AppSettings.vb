@@ -1,7 +1,7 @@
 '--------------------------------------------------------------------------------------------------
 ' AppSettings.vb: A module for managing application settings
 '    © 2026 Remus Rigo
-'       v1.0.20261213
+'       v1.0.20261216
 '--------------------------------------------------------------------------------------------------
 
 Imports Microsoft.Win32
@@ -80,6 +80,18 @@ Public Module AppSettings
       End Get
       Set(value As Boolean)
          WriteValue("EncryptPresets", If(value, 1, 0), RegistryValueKind.DWord)
+      End Set
+   End Property
+
+   ''' <summary>Device cards show the description as title and the hostname as tooltip (True),
+   ''' or the hostname as title and the description as tooltip (False, default).</summary>
+   Public Property CardShowsDescription As Boolean
+      Get
+         Dim v = ReadValue("CardShowsDescription")
+         Return TypeOf v Is Integer AndAlso CInt(v) <> 0
+      End Get
+      Set(value As Boolean)
+         WriteValue("CardShowsDescription", If(value, 1, 0), RegistryValueKind.DWord)
       End Set
    End Property
 

@@ -30,6 +30,7 @@ Partial Class frmDevices
       btnAdd = New RoundButton()
       txtBoxIPAddress = New CueTextBox()
       txtBoxHostname = New CueTextBox()
+      txtBoxDescription = New CueTextBox()
       pnlInfo = New Panel()
       txtBoxPsw = New CueTextBox()
       chkBoxEncryptPresets = New CheckBox()
@@ -52,10 +53,11 @@ Partial Class frmDevices
       pnlAddDevice.Controls.Add(btnAdd)
       pnlAddDevice.Controls.Add(txtBoxIPAddress)
       pnlAddDevice.Controls.Add(txtBoxHostname)
+      pnlAddDevice.Controls.Add(txtBoxDescription)
       pnlAddDevice.Dock = DockStyle.Top
       pnlAddDevice.Location = New Point(0, 0)
       pnlAddDevice.Name = "pnlAddDevice"
-      pnlAddDevice.Size = New Size(800, 47)
+      pnlAddDevice.Size = New Size(800, 76)
       pnlAddDevice.TabIndex = 0
       ' 
       ' btnDown
@@ -64,7 +66,7 @@ Partial Class frmDevices
       btnDown.Location = New Point(732, 10)
       btnDown.Name = "btnDown"
       btnDown.Size = New Size(34, 28)
-      btnDown.TabIndex = 9
+      btnDown.TabIndex = 10
       btnDown.UseVisualStyleBackColor = True
       ' 
       ' btnUp
@@ -73,7 +75,7 @@ Partial Class frmDevices
       btnUp.Location = New Point(692, 10)
       btnUp.Name = "btnUp"
       btnUp.Size = New Size(34, 28)
-      btnUp.TabIndex = 8
+      btnUp.TabIndex = 9
       btnUp.UseVisualStyleBackColor = True
       ' 
       ' btnEdit
@@ -82,7 +84,7 @@ Partial Class frmDevices
       btnEdit.Location = New Point(500, 10)
       btnEdit.Name = "btnEdit"
       btnEdit.Size = New Size(90, 28)
-      btnEdit.TabIndex = 6
+      btnEdit.TabIndex = 7
       btnEdit.Text = "&Edit"
       btnEdit.UseVisualStyleBackColor = True
       ' 
@@ -92,7 +94,7 @@ Partial Class frmDevices
       btnDelete.Location = New Point(596, 10)
       btnDelete.Name = "btnDelete"
       btnDelete.Size = New Size(90, 28)
-      btnDelete.TabIndex = 7
+      btnDelete.TabIndex = 8
       btnDelete.Text = "&Delete"
       btnDelete.UseVisualStyleBackColor = True
       ' 
@@ -102,23 +104,30 @@ Partial Class frmDevices
       btnAdd.Location = New Point(404, 10)
       btnAdd.Name = "btnAdd"
       btnAdd.Size = New Size(90, 28)
-      btnAdd.TabIndex = 5
+      btnAdd.TabIndex = 6
       btnAdd.Text = "&Add"
       btnAdd.UseVisualStyleBackColor = True
       ' 
       ' txtBoxIPAddress
       ' 
-      txtBoxIPAddress.Location = New Point(205, 12)
+      txtBoxIPAddress.Location = New Point(12, 12)
       txtBoxIPAddress.Name = "txtBoxIPAddress"
       txtBoxIPAddress.Size = New Size(187, 23)
-      txtBoxIPAddress.TabIndex = 4
+      txtBoxIPAddress.TabIndex = 3
       ' 
       ' txtBoxHostname
       ' 
-      txtBoxHostname.Location = New Point(12, 12)
+      txtBoxHostname.Location = New Point(205, 12)
       txtBoxHostname.Name = "txtBoxHostname"
       txtBoxHostname.Size = New Size(187, 23)
-      txtBoxHostname.TabIndex = 3
+      txtBoxHostname.TabIndex = 4
+      ' 
+      ' txtBoxDescription
+      ' 
+      txtBoxDescription.Location = New Point(12, 41)
+      txtBoxDescription.Name = "txtBoxDescription"
+      txtBoxDescription.Size = New Size(380, 23)
+      txtBoxDescription.TabIndex = 5
       ' 
       ' pnlInfo
       ' 
@@ -210,9 +219,9 @@ Partial Class frmDevices
       ' 
       lvDevices.Anchor = AnchorStyles.Top Or AnchorStyles.Bottom Or AnchorStyles.Left Or AnchorStyles.Right
       lvDevices.FullRowSelect = True
-      lvDevices.Location = New Point(0, 53)
+      lvDevices.Location = New Point(0, 82)
       lvDevices.Name = "lvDevices"
-      lvDevices.Size = New Size(800, 348)
+      lvDevices.Size = New Size(800, 319)
       lvDevices.TabIndex = 1
       lvDevices.UseCompatibleStateImageBehavior = False
       ' 
@@ -236,6 +245,7 @@ Partial Class frmDevices
    Friend WithEvents pnlAddDevice As Panel
    Friend WithEvents txtBoxIPAddress As CueTextBox
    Friend WithEvents txtBoxHostname As CueTextBox
+   Friend WithEvents txtBoxDescription As CueTextBox
    Friend WithEvents pnlInfo As Panel
    Friend WithEvents btnOk As RoundButton
    Friend WithEvents btnAdd As RoundButton

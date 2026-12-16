@@ -22,7 +22,7 @@ DevMon: a Windows network monitor that pings your devices and shows which ones a
 * Card width and height adjustable in Settings
 * Device lists (presets) saved as `.cfg` files (JSON); the last used preset reopens at startup
 * Optional password encryption of presets (AES-256); the main window opens them without asking, using a key protected with Windows DPAPI
-* Add devices by hostname, IP address or both (IP and duplicates are checked); edit, delete or reorder them
+* Add devices by hostname, IP address or both, with an optional description (IP and duplicates are checked); edit, delete or reorder them
 * Preset files: New, Save, Close and Load, with the preset name and an unsaved-changes `*` in the title; the main window title shows the preset being monitored
 * Asks to save unsaved changes before New, Load or closing the Devices window
 * Dark and light theme, with a dark title bar
@@ -62,6 +62,8 @@ See the [User's Guide](Users%20Guide.md) for downloads, runtimes, installation a
 
 ## 🗺️ Roadmap
 
+* 2026-12-16: Mod: Preset format is one device per line: `"192.168.1.1": ["Router", "Description"]` (old presets still load)
+* 2026-12-16: Add: Device description (Devices list, tooltip on the device card)
 * 2026-12-15: Mod: Load / Save use their own windows (list of presets / preset name) instead of the Windows file dialogs
 * 2026-12-15: Mod: Security: presets are loaded from / saved to `<app folder>\Presets` only
 * 2026-12-13: Fix: Enter in the password box no longer triggers Add; clearer message when the monitor cannot open an encrypted preset

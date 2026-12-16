@@ -36,6 +36,7 @@ Partial Class frmMonitor
       lblOffline = New Label()
       lblOnline = New Label()
       tipCards = New ToolTip(components)
+      btnSwitch = New RoundButton()
       pnlOptions.SuspendLayout()
       pnlInfo.SuspendLayout()
       SuspendLayout()
@@ -104,6 +105,7 @@ Partial Class frmMonitor
       ' 
       ' pnlInfo
       ' 
+      pnlInfo.Controls.Add(btnSwitch)
       pnlInfo.Controls.Add(rbtnAll)
       pnlInfo.Controls.Add(rbtnOffline)
       pnlInfo.Controls.Add(rbtnOnline)
@@ -120,7 +122,7 @@ Partial Class frmMonitor
       rbtnAll.Anchor = AnchorStyles.Bottom Or AnchorStyles.Right
       rbtnAll.AutoSize = True
       rbtnAll.Checked = True
-      rbtnAll.Location = New Point(749, 11)
+      rbtnAll.Location = New Point(714, 11)
       rbtnAll.Name = "rbtnAll"
       rbtnAll.Size = New Size(39, 19)
       rbtnAll.TabIndex = 4
@@ -132,7 +134,7 @@ Partial Class frmMonitor
       ' 
       rbtnOffline.Anchor = AnchorStyles.Bottom Or AnchorStyles.Right
       rbtnOffline.AutoSize = True
-      rbtnOffline.Location = New Point(680, 11)
+      rbtnOffline.Location = New Point(645, 11)
       rbtnOffline.Name = "rbtnOffline"
       rbtnOffline.Size = New Size(61, 19)
       rbtnOffline.TabIndex = 3
@@ -143,7 +145,7 @@ Partial Class frmMonitor
       ' 
       rbtnOnline.Anchor = AnchorStyles.Bottom Or AnchorStyles.Right
       rbtnOnline.AutoSize = True
-      rbtnOnline.Location = New Point(614, 11)
+      rbtnOnline.Location = New Point(577, 11)
       rbtnOnline.Name = "rbtnOnline"
       rbtnOnline.Size = New Size(60, 19)
       rbtnOnline.TabIndex = 2
@@ -167,6 +169,17 @@ Partial Class frmMonitor
       lblOnline.Size = New Size(55, 15)
       lblOnline.TabIndex = 0
       lblOnline.Text = "Online: #"
+      ' 
+      ' btnSwitch
+      ' 
+      btnSwitch.Anchor = AnchorStyles.Bottom Or AnchorStyles.Right
+      btnSwitch.FlatStyle = FlatStyle.Flat
+      btnSwitch.Location = New Point(766, 6)
+      btnSwitch.Name = "btnSwitch"
+      btnSwitch.Size = New Size(28, 28)
+      btnSwitch.TabIndex = 4
+      tipCards.SetToolTip(btnSwitch, "Switch between Host and Description")
+      btnSwitch.UseVisualStyleBackColor = True
       ' 
       ' frmMonitor
       ' 
@@ -198,5 +211,6 @@ Partial Class frmMonitor
    Friend WithEvents rbtnAll As RadioButton
    Friend WithEvents rbtnOffline As RadioButton
    Friend WithEvents rbtnOnline As RadioButton
+   Friend WithEvents btnSwitch As RoundButton
 
 End Class

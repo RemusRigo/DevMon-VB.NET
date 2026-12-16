@@ -1,15 +1,24 @@
 '--------------------------------------------------------------------------------------------------
 ' DeviceStore.vb: A module for managing device presets
 '    © 2026 Remus Rigo
-'       v1.0.20261213
+'       v1.0.20261216
 '--------------------------------------------------------------------------------------------------
 
 Imports System.IO
 Imports System.Text
+Imports System.Text.Encodings.Web
 Imports System.Text.Json
 
 ''' <summary>Saves / loads device lists as presets (*.cfg) in &lt;exe folder&gt;\Presets.
-''' A preset is JSON, either plain text or password-encrypted (see PresetCrypto).</summary>
+''' A preset is JSON, either plain text or password-encrypted (see PresetCrypto), one device per line:
+''' <code>
+''' {
+'''    "192.168.1.1": ["Router", "Main gateway"],
+'''    "nas.local": ["", "Backup NAS"]
+''' }
+''' </code>
+''' The key is the address that is pinged: the IP address, or the hostname if the device has no IP.
+''' The value is [hostname, description]; for a device without IP the hostname is the key, so the first item is "".</summary>
 Public Module DeviceStore
 
    Public Const PresetExt As String = "cfg"
@@ -19,8 +28,16 @@ Public Module DeviceStore
    ''' <summary>Last preset loaded or saved, preselected in frmLoad / frmSave.</summary>
    Public Property LastPresetPath As String
 
-   ' case-insensitive: hand-edited files may use "hostname" / "ipaddress"
-   Private ReadOnly JsonOptions As New JsonSerializerOptions With {.WriteIndented = True, .PropertyNameCaseInsensitive = True}
+   ' presets from older versions (array of objects); case-insensitive: hand-edited files may use "hostname" / "ipaddress"
+   Private ReadOnly OldJsonOptions As New JsonSerializerOptions With {.PropertyNameCaseInsensitive = True}
+
+   ' hand-edited files may have comments or a trailing comma
+   Private ReadOnly ReadOptions As New JsonDocumentOptions With {.AllowTrailingCommas = True, .CommentHandling = JsonCommentHandling.Skip}
+
+   ' JSON strings for Save: keep letters such as "ă" readable instead of "ă"
+   Private ReadOnly StringOptions As New JsonSerializerOptions With {.Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping}
+
+   Private Const FormatHint As String = "A preset must look like: { ""192.168.1.1"": [""hostname"", ""description""], ... }"
 
    ''' <summary>True if path is a *.cfg file directly in the Presets folder (not in a subfolder,
    ''' not reached through "..", and not a link to a file elsewhere).</summary>
@@ -92,18 +109,83 @@ Public Module DeviceStore
 
    Private Function Parse(data As Byte(), filePath As String) As List(Of Device)
       Dim text = Encoding.UTF8.GetString(data).TrimStart(ChrW(&HFEFF))     ' a hand-edited file may have a BOM
-      Dim list = JsonSerializer.Deserialize(Of List(Of Device))(text, JsonOptions)
+      Dim list As New List(Of Device)
+      Using doc = JsonDocument.Parse(text, ReadOptions)
+         Dim root = doc.RootElement
+         Select Case root.ValueKind
+            Case JsonValueKind.Object
+               ' a key written twice (hand-edited file): the first one wins
+               Dim seen As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
+               For Each entry In root.EnumerateObject()
+                  Dim d = ReadEntry(entry)
+                  If d IsNot Nothing AndAlso seen.Add(d.Target) Then list.Add(d)
+               Next
+            Case JsonValueKind.Array
+               ' preset from an older version: [ { "Hostname": "...", "IPAddress": "..." }, ... ]; the next Save converts it
+               Dim old = JsonSerializer.Deserialize(Of List(Of Device))(root.GetRawText(), OldJsonOptions)
+               If old IsNot Nothing Then list.AddRange(old.Where(Function(d) d IsNot Nothing AndAlso d.Target <> ""))
+            Case JsonValueKind.Null
+               ' empty list
+            Case Else
+               Throw New JsonException(FormatHint)
+         End Select
+      End Using
       LastPresetPath = filePath
-      If list Is Nothing Then Return New List(Of Device)()
-      ' skip "null" entries and entries without hostname and IP (hand-edited files)
-      Return list.Where(Function(d) d IsNot Nothing AndAlso d.Target <> "").ToList()
+      Return list
+   End Function
+
+   ''' <summary>Reads one "address": ["hostname", "description"] entry. Nothing if the address is empty.
+   ''' A plain string value ("address": "hostname") is accepted too.</summary>
+   Private Function ReadEntry(entry As JsonProperty) As Device
+      Dim address = entry.Name.Trim()
+      If address = "" Then Return Nothing
+      Dim hostname = "", description = ""
+      Dim value = entry.Value
+      Select Case value.ValueKind
+         Case JsonValueKind.String
+            hostname = value.GetString()
+         Case JsonValueKind.Array
+            Dim items = value.EnumerateArray().ToList()
+            If items.Count > 0 Then hostname = ReadString(address, items(0))
+            If items.Count > 1 Then description = ReadString(address, items(1))
+         Case JsonValueKind.Null
+            ' no hostname, no description
+         Case Else
+            Throw New JsonException($"'{address}': expected [""hostname"", ""description""]. {FormatHint}")
+      End Select
+
+      Dim ip As String = Nothing
+      If Device.TryParseIP(address, ip) Then Return New Device(hostname, ip, description)
+      ' not an IP: the key is the hostname that is pinged (a first item here would be a second hostname: ignored)
+      Return New Device(address, "", description)
+   End Function
+
+   Private Function ReadString(address As String, item As JsonElement) As String
+      Select Case item.ValueKind
+         Case JsonValueKind.String : Return item.GetString()
+         Case JsonValueKind.Null : Return ""
+         Case Else : Throw New JsonException($"'{address}': the hostname and description must be text. {FormatHint}")
+      End Select
+   End Function
+
+   ''' <summary>The preset text: one "address": ["hostname", "description"] line per device, in list order.</summary>
+   Private Function Serialize(devices As IEnumerable(Of Device)) As String
+      Dim lines = devices.Select(Function(d) "   " & JsonString(d.Target) & ": [" &
+                                             JsonString(If(d.IPAddress <> "", d.Hostname, "")) & ", " &
+                                             JsonString(d.Description) & "]").ToList()
+      If lines.Count = 0 Then Return "{}" & vbCrLf
+      Return "{" & vbCrLf & String.Join("," & vbCrLf, lines) & vbCrLf & "}" & vbCrLf
+   End Function
+
+   Private Function JsonString(value As String) As String
+      Return JsonSerializer.Serialize(If(value, ""), StringOptions)
    End Function
 
    ''' <summary>Saves a preset, encrypted with key, or as plain text if key is Nothing.</summary>
    Public Sub Save(filePath As String, devices As IEnumerable(Of Device), Optional key As PresetKey = Nothing)
       CheckPresetPath(filePath)
       Directory.CreateDirectory(PresetsFolder)
-      Dim data = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(devices.ToList(), JsonOptions))
+      Dim data = Encoding.UTF8.GetBytes(Serialize(devices))
       If key IsNot Nothing Then
          data = PresetCrypto.Encrypt(data, key)
          PresetCrypto.RememberKey(key)

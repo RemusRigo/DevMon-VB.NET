@@ -1,7 +1,7 @@
 '--------------------------------------------------------------------------------------------------
 ' frmMonitor: The main monitoring form
 '    © 2026 Remus Rigo
-'       v1.0.20261213
+'       v1.0.20261216
 '--------------------------------------------------------------------------------------------------
 
 Public Class frmMonitor
@@ -15,6 +15,7 @@ Public Class frmMonitor
    Private _pingAgain As Boolean       ' the list changed during a ping round: ping the new list right after it
    Private _presetPath As String       ' preset being monitored, Nothing if none
    Private _showMode As ShowDevicesMode = ShowDevicesMode.ShowAll
+   Private _showDescription As Boolean ' cards: description as title, hostname as tooltip
 
    Private Sub frmMonitor_Load(sender As Object, e As EventArgs) Handles MyBase.Load
       Icon = AppIcon
@@ -22,6 +23,9 @@ Public Class frmMonitor
       btnDevices.Glyph = Glyphs.Devices
       btnSettings.Glyph = Glyphs.Settings
       tipCards.SetToolTip(btnSettings, "Settings")
+      btnSwitch.Glyph = Glyphs.Switch
+      _showDescription = AppSettings.CardShowsDescription
+      UpdateSwitchTip()
       AddHandler Theme.Changed, AddressOf Theme_Changed
       ApplyTheme()
 
@@ -163,6 +167,27 @@ Public Class frmMonitor
 
    End Sub
 
+   Private Sub btnSwitch_Click(sender As Object, e As EventArgs) Handles btnSwitch.Click
+      ' switch the cards between hostname (description as tooltip) and description (hostname as tooltip)
+      _showDescription = Not _showDescription
+      AppSettings.CardShowsDescription = _showDescription     ' registry: CardShowsDescription
+      For Each card In _cards.Values
+         card.ShowDescription = _showDescription
+         SetCardTip(card)
+      Next
+      UpdateSwitchTip()
+   End Sub
+
+   Private Sub UpdateSwitchTip()
+      ' say what a click does
+      tipCards.SetToolTip(btnSwitch, If(_showDescription, "Show hostnames on the cards", "Show descriptions on the cards"))
+   End Sub
+
+   Private Sub SetCardTip(card As DeviceCard)
+      Dim tip = card.TooltipText
+      tipCards.SetToolTip(card, If(tip = "", Nothing, tip))
+   End Sub
+
    Private Sub btnTheme_Click(sender As Object, e As EventArgs) Handles btnTheme.Click
       Theme.Toggle()
    End Sub
@@ -198,12 +223,15 @@ Public Class frmMonitor
       pnlDisplay.SuspendLayout()
       For Each card In _cards.Values
          pnlDisplay.Controls.Remove(card)
+         tipCards.SetToolTip(card, Nothing)
          card.Dispose()
       Next
       _cards.Clear()
       For Each d In _devices
          Dim card As New DeviceCard(d)
+         card.ShowDescription = _showDescription
          _cards(d) = card
+         SetCardTip(card)
          pnlDisplay.Controls.Add(card)
       Next
       pnlDisplay.ResumeLayout()

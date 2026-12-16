@@ -1,7 +1,7 @@
 '--------------------------------------------------------------------------------------------------
 ' frmDevices: The form for managing devices
 '    © 2026 Remus Rigo
-'       v1.0.20261213
+'       v1.0.20261216
 '--------------------------------------------------------------------------------------------------
 
 Public Class frmDevices
@@ -49,8 +49,9 @@ Public Class frmDevices
       Icon = AppIcon
       lvDevices.Items.Clear()
       lvDevices.View = View.Details
-      lvDevices.Columns.Add("HostName", 250, HorizontalAlignment.Left)
       lvDevices.Columns.Add("IP Address", 150, HorizontalAlignment.Left)
+      lvDevices.Columns.Add("HostName", 250, HorizontalAlignment.Left)
+      lvDevices.Columns.Add("Description", 350, HorizontalAlignment.Left)
 
       btnAdd.Glyph = Glyphs.Add
       btnEdit.Glyph = Glyphs.Edit
@@ -65,6 +66,7 @@ Public Class frmDevices
 
       txtBoxHostname.Cue = Glyphs.House & " HostName"
       txtBoxIPAddress.Cue = Glyphs.Globe & " IP Address"
+      txtBoxDescription.Cue = Glyphs.Info & " Description"
       txtBoxPsw.Cue = Glyphs.Lock & " Password"
 
       ' an encrypted preset (opened by the monitor with its remembered key) needs its password here
@@ -86,6 +88,10 @@ Public Class frmDevices
       Theme.Apply(Me)
       RefreshList()
       UpdateTitle()
+
+      Dim area = Screen.FromControl(Me).WorkingArea
+      Height = area.Height - 100
+      Top = area.Top + 50
    End Sub
 
    Private Sub frmDevices_FormClosing(sender As Object, e As FormClosingEventArgs) Handles Me.FormClosing
@@ -126,7 +132,7 @@ Public Class frmDevices
       BeginEdit()
    End Sub
 
-   Private Sub txtBox_KeyDown(sender As Object, e As KeyEventArgs) Handles txtBoxHostname.KeyDown, txtBoxIPAddress.KeyDown
+   Private Sub txtBox_KeyDown(sender As Object, e As KeyEventArgs) Handles txtBoxHostname.KeyDown, txtBoxIPAddress.KeyDown, txtBoxDescription.KeyDown
       ' Esc cancels the edit
       If e.KeyCode = Keys.Escape AndAlso _editing IsNot Nothing Then
          e.SuppressKeyPress = True
@@ -144,12 +150,13 @@ Public Class frmDevices
       _editing = DirectCast(item.Tag, Device)
       txtBoxHostname.Text = _editing.Hostname
       txtBoxIPAddress.Text = _editing.IPAddress
+      txtBoxDescription.Text = _editing.Description
       btnEdit.Text = "&Update"
       btnEdit.Glyph = Glyphs.Ok
       btnAdd.Enabled = False          ' Add would add a copy and leave the edit half done
       AcceptButton = btnEdit         ' Enter in the textboxes now applies the edit
-      txtBoxHostname.Focus()
-      txtBoxHostname.SelectAll()
+      txtBoxIPAddress.Focus()
+      txtBoxIPAddress.SelectAll()
    End Sub
 
    Private Sub ApplyEdit()
@@ -179,28 +186,24 @@ Public Class frmDevices
       Dim caption = If(ignore Is Nothing, "Add device", "Edit device")
       Dim host = txtBoxHostname.Text.Trim()
       Dim ip = txtBoxIPAddress.Text.Trim()
+      Dim description = txtBoxDescription.Text.Trim()
 
       If host = "" AndAlso ip = "" Then
-         ShowWarning("Enter a hostname, an IP address or both.", caption)
-         txtBoxHostname.Focus()
+         ShowWarning("Enter an IP address, a hostname or both.", caption)
+         txtBoxIPAddress.Focus()
          Return Nothing
       End If
 
       If ip <> "" Then
-         ' TryParse also accepts short forms ("10" = 0.0.0.10, "192.168.1" = 192.168.0.1) and reads
-         ' leading zeros as octal ("010" = 8), so IPv4 must be 4 plain decimal parts;
-         ' store the parsed form so duplicates compare correctly
-         Dim parsed As System.Net.IPAddress = Nothing
-         Dim valid = System.Net.IPAddress.TryParse(ip, parsed) AndAlso
-                     (parsed.AddressFamily = System.Net.Sockets.AddressFamily.InterNetworkV6 OrElse
-                      (ip.Count(Function(c) c = "."c) = 3 AndAlso ip.Split("."c).All(Function(p) p.Length = 1 OrElse p(0) <> "0"c)))
-         If Not valid Then
+         ' store the normalized form so duplicates compare correctly
+         Dim normalized As String = Nothing
+         If Not Device.TryParseIP(ip, normalized) Then
             ShowWarning($"'{ip}' is not a valid IP address.", caption)
             txtBoxIPAddress.Focus()
             txtBoxIPAddress.SelectAll()
             Return Nothing
          End If
-         ip = parsed.ToString()
+         ip = normalized
       End If
 
       Dim duplicate = _devices.FirstOrDefault(Function(d) d IsNot ignore AndAlso
@@ -211,13 +214,14 @@ Public Class frmDevices
          Return Nothing
       End If
 
-      Return New Device(host, ip)
+      Return New Device(host, ip, description)
    End Function
 
    Private Sub ClearInput()
       txtBoxHostname.Clear()
       txtBoxIPAddress.Clear()
-      txtBoxHostname.Focus()
+      txtBoxDescription.Clear()
+      txtBoxIPAddress.Focus()
    End Sub
 
    Private Sub SelectDevice(device As Device)
@@ -299,7 +303,7 @@ Public Class frmDevices
          Return
       End If
       RefreshList()
-      txtBoxHostname.Focus()
+      txtBoxIPAddress.Focus()
    End Sub
 
    Private Sub btnSave_Click(sender As Object, e As EventArgs) Handles btnSave.Click
@@ -491,8 +495,9 @@ Public Class frmDevices
       lvDevices.BeginUpdate()
       lvDevices.Items.Clear()
       For Each d In _devices
-         Dim item As New ListViewItem(d.Hostname) With {.Tag = d}
-         item.SubItems.Add(d.IPAddress)
+         Dim item As New ListViewItem(d.IPAddress) With {.Tag = d}
+         item.SubItems.Add(d.Hostname)
+         item.SubItems.Add(d.Description)
          lvDevices.Items.Add(item)
       Next
       lvDevices.EndUpdate()

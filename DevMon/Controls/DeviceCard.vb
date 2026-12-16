@@ -1,13 +1,13 @@
 '--------------------------------------------------------------------------------------------------
 ' DeviceCard.vb: A control for displaying device information
 '    © 2026 Remus Rigo
-'       v1.0.20261213
+'       v1.0.20261216
 '--------------------------------------------------------------------------------------------------
 
 Imports System.Drawing.Drawing2D
 
-''' <summary>Card showing a status dot (green online / red offline / grey unknown), the hostname,
-''' and below it the IP address and response time.</summary>
+''' <summary>Card showing a status dot (green online / red offline / grey unknown), the hostname
+''' (or the description, see ShowDescription), and below it the IP address and response time.</summary>
 Public Class DeviceCard
    Inherits Control
 
@@ -24,6 +24,37 @@ Public Class DeviceCard
    Private _detailsFont As Font
 
    Public ReadOnly Property Device As Device
+
+   Private _showDescription As Boolean
+
+   ''' <summary>True: the title is the description (if the device has one) and the tooltip the hostname.
+   ''' False: the title is the hostname and the tooltip the description.</summary>
+   <ComponentModel.DefaultValue(False)>
+   Public Property ShowDescription As Boolean
+      Get
+         Return _showDescription
+      End Get
+      Set(value As Boolean)
+         If value = _showDescription Then Return
+         _showDescription = value
+         Invalidate()
+      End Set
+   End Property
+
+   ''' <summary>The text drawn as the card title.</summary>
+   Public ReadOnly Property TitleText As String
+      Get
+         Return If(_showDescription AndAlso Device.Description <> "", Device.Description, Device.DisplayName)
+      End Get
+   End Property
+
+   ''' <summary>The text for the card tooltip: whichever of hostname / description is not the title. "" for none.</summary>
+   Public ReadOnly Property TooltipText As String
+      Get
+         If _showDescription AndAlso Device.Description <> "" Then Return Device.DisplayName
+         Return Device.Description
+      End Get
+   End Property
 
    Public Sub New(device As Device)
       SetStyle(ControlStyles.UserPaint Or ControlStyles.AllPaintingInWmPaint Or
@@ -79,10 +110,10 @@ Public Class DeviceCard
       Dim textWidth = Width - textLeft - S(10)
       Dim details = DetailsText()
       If details = "" Then
-         TextRenderer.DrawText(g, Device.DisplayName, Font, New Rectangle(textLeft, 0, textWidth, Height), p.Fore, flags)
+         TextRenderer.DrawText(g, TitleText, Font, New Rectangle(textLeft, 0, textWidth, Height), p.Fore, flags)
       Else
          Dim half = Height \ 2
-         TextRenderer.DrawText(g, Device.DisplayName, Font, New Rectangle(textLeft, S(4), textWidth, half - S(4)), p.Fore, flags)
+         TextRenderer.DrawText(g, TitleText, Font, New Rectangle(textLeft, S(4), textWidth, half - S(4)), p.Fore, flags)
          TextRenderer.DrawText(g, details, _detailsFont, New Rectangle(textLeft, half, textWidth, half - S(6)), p.ForeDim, flags)
       End If
    End Sub
@@ -90,7 +121,7 @@ Public Class DeviceCard
    ''' <summary>Second line: IP address (if not already the title) and response time.</summary>
    Private Function DetailsText() As String
       Dim parts As New List(Of String)
-      If Device.IPAddress <> "" AndAlso Device.IPAddress <> Device.DisplayName Then parts.Add(Device.IPAddress)
+      If Device.IPAddress <> "" AndAlso Device.IPAddress <> TitleText Then parts.Add(Device.IPAddress)
       If Device.RoundtripMs.HasValue Then
          parts.Add(If(Device.RoundtripMs.Value < 1, "<1 ms", $"{Device.RoundtripMs.Value} ms"))
       ElseIf Device.IsOnline.HasValue AndAlso Not Device.IsOnline.Value Then

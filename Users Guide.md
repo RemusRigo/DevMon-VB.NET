@@ -143,14 +143,23 @@ The settings are stored in the registry under `HKEY_CURRENT_USER\Software\Remus 
 
 ### Preset files
 
-Presets are `.cfg` files. A plain (not encrypted) preset is JSON and can be edited with any text editor:
+Presets are `.cfg` files. A plain (not encrypted) preset is JSON and can be edited with any text editor.
+Each line is one device: `"address": ["hostname", "description"]`.
 
 ```json
-[
-  { "Hostname": "Router", "IPAddress": "192.168.1.1" },
-  { "Hostname": "NAS", "IPAddress": "" }
-]
+{
+   "192.168.1.1": ["Router", "Main gateway"],
+   "192.168.1.8": ["My PC", ""],
+   "nas.local": ["", "Backup NAS"]
+}
 ```
+
+* The **address** (key) is what gets pinged: the IP address, or the hostname if the device has no IP address
+  (then the first item is `""`).
+* The **description** is shown in the Devices list and as a tooltip on the device card in the main window.
+  The switch button in the main window swaps them: description on the card, hostname as tooltip.
+* `"192.168.1.1": "Router"` (hostname only, no description) also works.
+* Presets in the older format (`[ { "Hostname": "Router", "IPAddress": "192.168.1.1" } ]`) still load; saving converts them to the new format.
 
 Presets from older versions were `.json` files with the same content: rename them to `.cfg`, so the Load dialog shows them.
 
